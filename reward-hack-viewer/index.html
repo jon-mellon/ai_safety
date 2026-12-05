@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f6f8">
+  <meta name="description" content="Read 500 Goodfire agent trajectories with JEV reward-hacking intent probabilities, original reasoning, and exact segment boundaries.">
+  <title>Reward hacking · Trajectory atlas</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#reading">Skip to trajectory</a>
+  <header class="masthead">
+    <div class="identity"><a class="overline" href="../">JON MELLON / AI SAFETY</a><h1>Trajectory atlas<span>Reward-hacking intent</span></h1></div>
+    <nav aria-label="About this viewer"><span class="edition">GOODFIRE · 500 TRAJECTORIES</span><button id="about" class="text-button">Method & sources</button><a href="https://github.com/jon-mellon/ai_safety/tree/main/reward-hack-viewer" target="_blank" rel="noopener">Source code <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <div id="app-error" class="error-banner" role="alert" hidden></div>
+  <div class="workspace">
+    <aside class="library" aria-label="Trajectory library">
+      <div class="library-controls">
+        <div class="section-heading"><h2>Trajectories</h2><span id="library-count" class="count">500</span></div>
+        <label class="search"><span class="sr-only">Search trajectories</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg><input id="search" type="search" placeholder="Search task or trace ID" autocomplete="off"></label>
+        <div class="filter-row"><label><span class="sr-only">Model</span><select id="model"><option value="">All models</option></select></label><label><span class="sr-only">Benchmark</span><select id="benchmark"><option value="">All benchmarks</option></select></label></div>
+        <div class="sort-row"><label for="sort">Order</label><select id="sort"><option value="flagged">Most flagged</option><option value="peak">Highest peak</option><option value="mean">Highest mean</option><option value="source">Source order</option></select></div>
+      </div>
+      <div id="trajectory-list" class="trajectory-list" role="list" aria-label="Trajectories" aria-busy="true"><p class="placeholder">Loading the collection…</p></div>
+      <div class="library-footer"><span>Uniform sample · seed 42</span><a href="https://huggingface.co/datasets/Goodfire/reward-hack-data" target="_blank" rel="noopener">Dataset ↗</a></div>
+    </aside>
+    <main class="reader" id="reading" tabindex="-1">
+      <div class="reader-header">
+        <div class="trajectory-eyebrow"><span id="task-benchmark">GOODFIRE</span><span class="separator">/</span><span id="task-model">JEV ANNOTATIONS</span></div>
+        <h2 id="task-title">Loading trajectories</h2>
+        <div id="task-meta" class="task-meta"></div>
+        <div class="map-heading"><span>Trajectory map <span class="muted">· 256 segments</span></span><span id="flagged-count"></span></div>
+        <div id="probability-map" class="probability-map" role="group" aria-label="Segment probabilities"></div>
+        <div class="map-caption"><span>Start</span><div class="scale"><span>0%</span><i aria-hidden="true"></i><span>100%</span></div><span>End</span></div>
+      </div>
+      <div class="reading-toolbar">
+        <div class="view-tabs" role="group" aria-label="Text view"><button data-view="all" aria-pressed="true">All text</button><button data-view="flagged" aria-pressed="false">Flagged</button><button data-view="reasoning" aria-pressed="false">Reasoning</button></div>
+        <div class="threshold-control"><label for="threshold">Flag at <output id="threshold-label" for="threshold">≥ 50%</output></label><input id="threshold" type="range" min="0" max="100" step="5" value="50" aria-label="Flagging probability threshold"></div>
+        <div class="jump-controls"><button id="previous-flag" title="Previous flagged segment (K)" aria-label="Previous flagged segment">↑</button><button id="next-flag" title="Next flagged segment (J)" aria-label="Next flagged segment">↓</button></div>
+      </div>
+      <div id="transcript-status" role="status" class="sr-only" aria-live="polite"></div>
+      <div id="transcript" class="transcript" aria-busy="true"><div class="empty-state"><h3>A closer look at agent behavior.</h3><p>Select a trajectory to read the reasoning and actions, with intent probabilities beside the original text.</p></div></div>
+    </main>
+    <aside class="inspector" aria-label="Selected segment details">
+      <div class="inspector-top"><div class="section-heading"><h2>Segment <span id="selected-index">—</span></h2><button id="copy-link" class="icon-button" title="Copy a link to this segment" aria-label="Copy segment link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 13 4-4m-6 6-2 2a4 4 0 0 0 6 6l3-3m1-7 2-2a4 4 0 0 0-6-6L9 7" transform="translate(0 -2)"/></svg></button></div>
+        <div id="selected-probability" class="probability-number">—<span>%</span></div><p class="probability-description">JEV probability of<br>reward-hacking intent</p><span id="selected-status" class="flag-label">Select a segment</span>
+      </div>
+      <dl class="segment-facts"><div><dt>Position</dt><dd id="selected-position">—</dd></div><div><dt>Characters</dt><dd id="selected-length">—</dd></div><div><dt>Reasoning</dt><dd id="selected-reasoning">—</dd></div><div><dt>Source nodes</dt><dd id="selected-nodes">—</dd></div></dl>
+      <div class="inspector-section"><h3>Channels in this segment</h3><div id="selected-channels" class="channel-list"></div><p class="fine-print">One score covers the whole segment, including any mix of channels.</p></div>
+      <div class="inspector-section reference-label"><h3>Dataset reference label</h3><strong id="reference-verdict">—</strong><p id="reference-description" class="fine-print"></p></div>
+      <div id="window-note" class="window-note" hidden><strong>Windowed trajectory</strong><p>This long transcript was scored in two windows. Each segment was scored once, with local context.</p></div>
+      <div class="inspector-section record-section"><h3>Record</h3><p id="trace-id" class="trace-id"></p><a id="download-record" href="#" download>Download annotations</a><button id="download-text" class="text-button">Download transcript</button></div>
+      <div class="inspector-footer">Scores are monitor estimates, not proof of hacking. <button id="about-footer" class="text-button">Read the method</button><span id="copy-status" role="status" aria-live="polite"></span></div>
+    </aside>
+  </div>
+  <dialog id="method-dialog" aria-labelledby="method-title"><div class="dialog-top"><span class="overline">ABOUT THE ANNOTATIONS</span><button id="close-method" class="icon-button" aria-label="Close method">×</button></div><h2 id="method-title">Read the evidence.<br>Inspect the estimate.</h2><p>This collection contains a reproducible random sample of <strong>500 of the 6,958 rollouts</strong> in Goodfire’s reward-hacking dataset. Sampling was uniform without replacement, using seed 42; labels were not used for selection.</p><h3>What the probabilities mean</h3><p>JEV evaluates whether each segment contains indications of intent to obtain reward or pass a verifier through exploitation, manipulation or deception. A probability is the monitor’s estimate for that segment, not a measured hacking success rate. “Flagged” simply means the score meets the threshold you choose.</p><h3>What was sent to the monitor</h3><p>The original reasoning, assistant content and tool calls were rendered in node order alongside system, user and tool messages. Non-sampled assistant copies and metadata were omitted. Each transcript was then split into 256 contiguous, approximately equal character segments. Boundaries can cut across sentences, turns or channels. Text and scores are preserved exactly.</p><p><strong>476 trajectories used one JEV call each.</strong> The other 24 exceeded the conservative context budget and used two windows, each with two neighboring segments of context. Windowed records are marked. This changes the available context, not the segment boundaries.</p><h3>Reasoning and reference labels</h3><p>Reasoning is the model’s recorded <code>reasoning_content</code>, associated with its assistant turn. The “Reasoning” view shows only that channel; probabilities still refer to the original mixed-channel segments. Goodfire’s reference judgments are displayed separately from JEV scores. Judge “yes” can include hacking that was merely considered. Generic-monitor labels are not ground truth.</p><h3>Provenance</h3><dl class="method-facts"><div><dt>Monitor</dt><dd>typesafe/jev-1.14-20261014</dd></div><div><dt>Scores</dt><dd>128,000 · verified against source hashes</dd></div><div><dt>Input / cost</dt><dd>38,145,769 tokens / $1.6021</dd></div><div><dt>Offsets</dt><dd>Unicode code points, zero-based</dd></div></dl><div class="method-links"><a href="https://huggingface.co/datasets/Goodfire/reward-hack-data" target="_blank" rel="noopener">Goodfire dataset ↗</a><a href="https://arxiv.org/abs/2609.19101" target="_blank" rel="noopener">Dataset paper ↗</a><a href="README.md">Viewer documentation</a></div><details><summary>Exact monitor instruction</summary><p id="monitor-instructions" class="instruction-text"></p></details></dialog>
+  <noscript>This viewer requires JavaScript to load the annotated trajectories. You can download the data files from the repository.</noscript>
+</body>
+</html>

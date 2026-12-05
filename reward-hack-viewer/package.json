@@ -1,0 +1,7 @@
+{
+  "name": "reward-hack-trajectory-atlas",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": { "test": "node tools/test_viewer.cjs" },
+  "devDependencies": { "playwright": "1.65.2" }
+}
